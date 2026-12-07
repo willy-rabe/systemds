@@ -19,6 +19,8 @@
 
 package org.apache.sysds.runtime.instructions.cp;
 
+import org.apache.sysds.runtime.functionobjects.Not;
+import org.apache.sysds.common.Opcodes;
 import org.apache.sysds.common.Types;
 import org.apache.sysds.common.Types.DataType;
 import org.apache.sysds.common.Types.ValueType;
@@ -45,6 +47,7 @@ public abstract class UnaryCPInstruction extends ComputationCPInstruction {
 	protected UnaryCPInstruction(CPType type, Operator op, CPOperand in1, CPOperand in2, CPOperand in3, CPOperand out, String opcode,
 			String instr) {
 		super(type, op, in1, in2, in3, out, opcode, instr);
+		this.inplace = (op instanceof UnaryOperator) && ((UnaryOperator) op).isInplace();
 	}
 	
 	public static UnaryCPInstruction parseInstruction ( String str ) {
@@ -60,7 +63,7 @@ public abstract class UnaryCPInstruction extends ComputationCPInstruction {
 			opcode = parts[0];
 			in.split(parts[1]);
 			out.split(parts[2]);
-			func = Builtin.getBuiltinFnObject(opcode);
+			func = opcode.equals(Opcodes.NOT.toString()) ? Not.getNotFnObject() : Builtin.getBuiltinFnObject(opcode);
 			Types.OpOp1 op_type = Types.OpOp1.valueOfByOpcode(opcode);
 			if( Unary.isMultiThreadedOp(op_type)){
 				UnaryOperator op = new UnaryOperator(func, Integer.parseInt(parts[3]),Boolean.parseBoolean(parts[4]));

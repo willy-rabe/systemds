@@ -68,6 +68,12 @@ public abstract class Instruction
 	protected int endLine = -1;  
 	protected int beginCol = -1; 
 	protected int endCol = -1;
+
+	protected boolean inplace = false;
+
+	public boolean isInPlace() {
+		return inplace;
+	}
 	
 	public String getFilename() {
 		return filename;
